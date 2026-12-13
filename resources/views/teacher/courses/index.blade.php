@@ -1,0 +1,6 @@
+<x-teacher.layout title="Course saya">
+    <x-admin.page-header title="Course saya" description="Buat dan kelola course yang Anda ampu."><a class="btn admin-button-primary" href="{{ route('teacher.courses.create') }}">Buat course</a></x-admin.page-header>
+    <section class="admin-panel"><div class="admin-table-wrap"><table class="table admin-table js-data-table"><thead><tr><th>Course</th><th>Session</th><th>Materi</th><th>Aksi</th></tr></thead><tbody>
+    @foreach($courses as $course)<tr><td><strong>{{ $course->title }}</strong><small class="d-block text-secondary">{{ $course->summary }}</small></td><td>{{ $course->sessions_count }}</td><td>{{ $course->materials_count }}</td><td class="text-nowrap"><a class="btn btn-sm admin-button-primary" href="{{ route('teacher.courses.outline', $course) }}">Susun isi</a> <a class="btn btn-sm btn-outline-secondary" href="{{ route('teacher.courses.edit', $course) }}">Edit</a><form class="d-inline js-confirm-delete" method="POST" action="{{ route('teacher.courses.destroy', $course) }}" data-confirm-message="Hapus course {{ $course->title }}?">@csrf @method('DELETE')<button class="btn btn-sm btn-outline-danger" type="submit">Hapus</button></form></td></tr>@endforeach
+    </tbody></table></div></section>
+</x-teacher.layout>

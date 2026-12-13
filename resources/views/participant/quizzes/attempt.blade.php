@@ -1,0 +1,8 @@
+<x-participant.layout :title="$attempt->quiz->title">
+    <x-admin.page-header :title="$attempt->quiz->title" :description="$attempt->enrollment->session->course->title.' · Percobaan '.$attempt->attempt_number" />
+    @if($attempt->submitted_at)<div class="alert alert-info">Nilai percobaan ini: <strong>{{ $attempt->score }}%</strong> · {{ $attempt->submitted_at->format('d M Y H:i') }}. Jawaban kuis tidak menentukan hasil akhir secara otomatis; hasil akhir ditetapkan Pengajar.</div>@endif
+    <form method="POST" action="{{ route('participant.quizzes.attempts.submit', $attempt) }}">@csrf
+        @foreach($attempt->quiz->questions as $index => $question)@php($savedAnswer = $attempt->answers->firstWhere('question_id', $question->id))<section class="admin-panel mb-3"><h2 class="h6">{{ $index + 1 }}. {{ $question->prompt }}</h2>@foreach($question->options as $option)<label class="d-flex align-items-start gap-2 py-2 border-top"><input class="form-check-input mt-1" type="radio" name="answers[{{ $question->id }}]" value="{{ $option->id }}" @checked($savedAnswer?->option_id === $option->id) @disabled($attempt->submitted_at)><span>{{ $option->label }}</span>@if($attempt->submitted_at && $option->is_correct)<span class="badge text-bg-success ms-auto">Jawaban benar</span>@endif</label>@endforeach</section>@endforeach
+        @if(!$attempt->submitted_at)<button class="btn admin-button-primary" type="submit">Kumpulkan jawaban</button>@endif
+    </form><p class="small mt-3"><a href="{{ route('participant.quizzes.show', [$attempt->enrollment, $attempt->quiz]) }}">Kembali ke kuis</a></p>
+</x-participant.layout>
