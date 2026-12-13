@@ -26,7 +26,6 @@
                 </div>
                 <button class="btn edu-button-primary w-100 py-2" type="submit">Masuk ke dashboard</button>
             </form>
-            <x-auth.google-button role="admin" />
             <p class="small text-secondary mt-4 mb-0">Akun admin dibuat melalui perintah pengelolaan lokal.</p>
             <p class="small mt-3 mb-0"><a href="{{ route('teacher.login') }}">Masuk sebagai Pengajar</a></p>
         </div>

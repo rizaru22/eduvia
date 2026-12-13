@@ -19,7 +19,6 @@
                 <div class="form-check my-3"><input class="form-check-input" type="checkbox" name="remember" value="1" id="remember"><label class="form-check-label small" for="remember">Ingat saya di perangkat ini</label></div>
                 <button class="btn edu-button-primary w-100 py-2" type="submit">Masuk ke ruang Pengajar</button>
             </form>
-            <x-auth.google-button role="teacher" />
             <p class="small text-secondary mt-4 mb-0">Belum menerima undangan? Hubungi Admin EDUVIA.</p>
         </div>
     </div>
