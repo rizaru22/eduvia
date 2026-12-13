@@ -74,7 +74,8 @@ class UserController extends Controller
             Log::warning('Undangan Pengajar gagal dikirim.', ['exception' => $exception::class]);
             return redirect()->route('admin.users.index')->with('warning', 'Akun Pengajar tersimpan, tetapi undangan tidak berhasil dikirim. Periksa konfigurasi email lalu kirim ulang undangan.');
         }
-        if ($status === Password::RESET_LINK_SENT) return redirect()->route('admin.users.index')->with('success', 'Akun Pengajar dibuat dan tautan penetapan kata sandi telah diproses oleh kanal email aplikasi.');
+        if ($status === Password::RESET_LINK_SENT) return redirect()->route('admin.users.index')->with('success', 'Permintaan email untuk mengatur kata sandi sudah diproses. Status ini belum memastikan email masuk ke kotak masuk penerima.');
+        if ($status === Password::RESET_THROTTLED) return redirect()->route('admin.users.index')->with('warning', 'Email baru saja dikirim. Tunggu 5 menit sebelum mengirim ulang.');
         return redirect()->route('admin.users.index')->with('warning', __($status));
     }
 

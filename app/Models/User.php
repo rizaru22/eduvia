@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Notifications\TeacherPasswordSetupNotification;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -15,6 +16,11 @@ class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
+
+    public function sendPasswordResetNotification($token): void
+    {
+        $this->notify(new TeacherPasswordSetupNotification($token));
+    }
 
     protected function casts(): array
     {
