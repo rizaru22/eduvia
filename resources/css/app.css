@@ -35,7 +35,7 @@ a:focus-visible, button:focus-visible { outline: 3px solid rgba(0, 169, 166, .45
 .edu-button-primary:hover { color: #fff; background: var(--edu-turquoise-dark); border-color: var(--edu-turquoise-dark); }
 .edu-button-secondary { color: var(--edu-navy); background: #fff; border: 1px solid #b9c7d1; font-weight: 600; }
 .edu-button-secondary:hover { color: var(--edu-navy); background: var(--edu-surface); border-color: var(--edu-navy-soft); }
-.edu-hero { padding: clamp(4rem, 8vw, 7.4rem) 0; }
+.edu-hero { padding: clamp(2rem, 4vw, 4rem) 0; }
 .edu-hero h1 { max-width: 48rem; color: var(--edu-navy); font-size: clamp(2.55rem, 5vw, 4.45rem); font-weight: 700; letter-spacing: -.045em; line-height: 1.08; }
 .edu-eyebrow { display: flex; align-items: center; gap: .65rem; margin-bottom: 1rem; color: var(--edu-navy-soft); font-size: .76rem; font-weight: 700; letter-spacing: .12em; }
 .edu-eyebrow > span { width: 1.6rem; height: 2px; background: var(--edu-turquoise); }
