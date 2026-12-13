@@ -60,7 +60,7 @@ Route::middleware(['auth', 'participant'])->prefix('participant')->name('partici
     Route::post('/logout', [ParticipantAuthController::class, 'logout'])->name('logout');
     Route::get('/dashboard', ParticipantDashboardController::class)->name('dashboard');
     Route::get('/courses', [CourseCatalogController::class, 'index'])->name('courses.index');
-    Route::post('/sessions/{session}/enroll', [ParticipantEnrollmentController::class, 'store'])->name('sessions.enroll');
+    Route::post('/sessions/{session}/enroll', [ParticipantEnrollmentController::class, 'store'])->middleware('throttle:participant-enroll-code')->name('sessions.enroll');
     Route::get('/enrollments', [ParticipantEnrollmentController::class, 'index'])->name('enrollments.index');
     Route::get('/enrollments/{enrollment}', [ParticipantEnrollmentController::class, 'show'])->name('enrollments.show');
     Route::get('/enrollments/{enrollment}/certificate', [ParticipantEnrollmentController::class, 'certificate'])->name('enrollments.certificate');
@@ -79,6 +79,7 @@ Route::middleware(['auth', 'teacher'])->prefix('teacher')->name('teacher.')->gro
     Route::get('/courses/{course}/outline', [CourseOutlineController::class, 'show'])->name('courses.outline');
     Route::post('/courses/{course}/outline/reorder', [CourseOutlineController::class, 'reorder'])->name('courses.outline.reorder');
     Route::resource('sessions', TeacherSessionController::class)->except('show');
+    Route::post('/sessions/{session}/verification-code', [TeacherSessionController::class, 'regenerateVerificationCode'])->name('sessions.verification-code');
     Route::resource('materials', TeacherMaterialController::class)->except('show');
     Route::resource('quizzes', TeacherQuizController::class)->except('show');
     Route::get('/quizzes/{quiz}', [TeacherQuizController::class, 'show'])->name('quizzes.show');
@@ -102,6 +103,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::resource('users', UserController::class)->except('show');
     Route::resource('courses', CourseController::class)->except('show');
     Route::resource('sessions', SessionController::class)->except('show');
+    Route::post('/sessions/{session}/verification-code', [SessionController::class, 'regenerateVerificationCode'])->name('sessions.verification-code');
     Route::resource('materials', MaterialController::class)->except('show');
     Route::get('/enrollments', [EnrollmentController::class, 'index'])->name('enrollments.index');
 });

@@ -22,5 +22,11 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('teacher-login', $loginRateLimit);
         RateLimiter::for('participant-login', $loginRateLimit);
         RateLimiter::for('participant-register', fn (Request $request) => Limit::perMinute(3)->by($request->ip()));
+        RateLimiter::for('participant-enroll-code', function (Request $request) {
+            $sessionRoute = $request->route('session');
+            $sessionId = is_object($sessionRoute) ? $sessionRoute->getKey() : $sessionRoute;
+            $key = implode('|', ['enroll-code', $request->user()?->id, $sessionId, $request->ip()]);
+            return [Limit::perMinute(5)->by($key), Limit::perHour(20)->by($key)];
+        });
     }
 }

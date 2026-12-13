@@ -1,5 +1,5 @@
 <x-admin.layout :title="$session->exists ? 'Edit Session' : 'Tambah Session'">
-    <x-admin.page-header :title="$session->exists ? 'Edit session' : 'Tambah session'" description="Setiap session memiliki jadwal sendiri dan tidak memakai batas kapasitas." />
+    <x-admin.page-header :title="$session->exists ? 'Edit session' : 'Tambah session'" description="Setiap session memiliki jadwal sendiri. Kode pendaftaran 5 digit dibuat otomatis dan ditampilkan setelah session disimpan. Kapasitas tidak dibatasi." />
     <section class="admin-panel admin-form-panel">
         <form action="{{ $session->exists ? route('admin.sessions.update', $session) : route('admin.sessions.store') }}" method="POST">
             @csrf @if($session->exists) @method('PUT') @endif

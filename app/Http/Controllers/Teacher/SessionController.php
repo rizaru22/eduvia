@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Teacher;
 use App\Http\Controllers\Controller;
 use App\Models\Course;
 use App\Models\CourseSession;
+use App\Services\SessionVerificationCode;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -24,10 +25,14 @@ class SessionController extends Controller
         return view('teacher.sessions.form', ['session' => new CourseSession(), 'courses' => $courses]);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request, SessionVerificationCode $codes): RedirectResponse
     {
-        CourseSession::create($this->validated($request));
-        return redirect()->route('teacher.sessions.index')->with('success', 'Session berhasil dibuat.');
+        $session = CourseSession::create($this->validated($request));
+        $code = $codes->issue($session);
+
+        return redirect()->route('teacher.sessions.index')->with('success', 'Session berhasil dibuat.')
+            ->with('session_verification_code', $code)
+            ->with('session_verification_title', $session->title);
     }
 
     public function edit(Request $request, CourseSession $session): View
@@ -41,6 +46,16 @@ class SessionController extends Controller
         $this->authorizeSession($request, $session);
         $session->update($this->validated($request));
         return redirect()->route('teacher.sessions.index')->with('success', 'Session berhasil diperbarui.');
+    }
+
+    public function regenerateVerificationCode(Request $request, CourseSession $session, SessionVerificationCode $codes): RedirectResponse
+    {
+        $this->authorizeSession($request, $session);
+        $code = $codes->issue($session);
+
+        return redirect()->route('teacher.sessions.index')->with('success', 'Kode verifikasi session berhasil diterbitkan ulang; kode sebelumnya tidak berlaku.')
+            ->with('session_verification_code', $code)
+            ->with('session_verification_title', $session->title);
     }
 
     public function destroy(Request $request, CourseSession $session): RedirectResponse

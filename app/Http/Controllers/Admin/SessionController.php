@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Course;
 use App\Models\CourseSession;
+use App\Services\SessionVerificationCode;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -23,11 +24,14 @@ class SessionController extends Controller
         return view('admin.sessions.create', ['session' => new CourseSession(), 'courses' => Course::orderBy('title')->get()]);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request, SessionVerificationCode $codes): RedirectResponse
     {
-        CourseSession::create($this->validated($request));
+        $session = CourseSession::create($this->validated($request));
+        $code = $codes->issue($session);
 
-        return redirect()->route('admin.sessions.index')->with('success', 'Session berhasil dibuat.');
+        return redirect()->route('admin.sessions.index')->with('success', 'Session berhasil dibuat.')
+            ->with('session_verification_code', $code)
+            ->with('session_verification_title', $session->title);
     }
 
     public function edit(CourseSession $session): View
@@ -38,8 +42,16 @@ class SessionController extends Controller
     public function update(Request $request, CourseSession $session): RedirectResponse
     {
         $session->update($this->validated($request));
-
         return redirect()->route('admin.sessions.index')->with('success', 'Session berhasil diperbarui.');
+    }
+
+    public function regenerateVerificationCode(CourseSession $session, SessionVerificationCode $codes): RedirectResponse
+    {
+        $code = $codes->issue($session);
+
+        return redirect()->route('admin.sessions.index')->with('success', 'Kode verifikasi session berhasil diterbitkan ulang; kode sebelumnya tidak berlaku.')
+            ->with('session_verification_code', $code)
+            ->with('session_verification_title', $session->title);
     }
 
     public function destroy(CourseSession $session): RedirectResponse

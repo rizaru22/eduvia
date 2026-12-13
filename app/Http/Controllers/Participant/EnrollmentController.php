@@ -6,21 +6,31 @@ use App\Http\Controllers\Controller;
 use App\Models\CourseMaterial;
 use App\Models\Enrollment;
 use App\Models\EnrollmentMaterialProgress;
+use App\Models\CourseSession;
 use App\Services\EnrollmentProgress;
 use App\Services\RichTextContent;
+use App\Services\SessionVerificationCode;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class EnrollmentController extends Controller
 {
-    public function store(Request $request, \App\Models\CourseSession $session): RedirectResponse
+    public function store(Request $request, CourseSession $session, SessionVerificationCode $codes): RedirectResponse
     {
-        $enrollment = Enrollment::firstOrCreate(['participant_id' => $request->user()->id, 'session_id' => $session->id]);
-        return redirect()->route('participant.enrollments.show', $enrollment)->with(
-            $enrollment->wasRecentlyCreated ? 'success' : 'info',
-            $enrollment->wasRecentlyCreated ? 'Anda berhasil mendaftar pada session ini.' : 'Anda sudah terdaftar pada session ini.'
-        );
+        $existing = Enrollment::where('participant_id', $request->user()->id)->where('session_id', $session->id)->first();
+        if ($existing) {
+            return redirect()->route('participant.enrollments.show', $existing)->with('info', 'Anda sudah terdaftar pada session ini.');
+        }
+
+        $data = $request->validate(['verification_code' => ['required', 'string', 'digits:5']]);
+        if (! $codes->matches($session, $data['verification_code'])) {
+            return back()->withErrors(['verification_code' => 'Kode verifikasi tidak sesuai atau belum diterbitkan. Periksa kembali kode dari Pengajar.'])->withInput();
+        }
+
+        $enrollment = Enrollment::create(['participant_id' => $request->user()->id, 'session_id' => $session->id]);
+
+        return redirect()->route('participant.enrollments.show', $enrollment)->with('success', 'Kode benar. Anda berhasil mendaftar pada session ini.');
     }
 
     public function index(Request $request, EnrollmentProgress $progress): View
