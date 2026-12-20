@@ -17,7 +17,14 @@
             <div class="row g-3">
                 @foreach($courses as $course)
                     <div class="col-md-6 col-xl-4">
-                        <article class="edu-course-card h-100">
+                        <article class="edu-course-card h-100 overflow-hidden">
+                            @if($course->cover_url)
+                                <img src="{{ $course->cover_url }}" alt="Cover {{ $course->title }}" loading="lazy" style="display:block;width:calc(100% + 2.5rem);max-width:none;margin:-1.25rem -1.25rem 1.25rem;aspect-ratio:16/9;object-fit:cover">
+                            @else
+                                <div class="d-flex align-items-center justify-content-center text-white rounded-3 mb-4" style="width:100%;aspect-ratio:16/9;background:linear-gradient(135deg,#102a56,#2563eb 58%,#38bdf8)">
+                                    <div class="text-center p-3"><span class="d-block small text-uppercase opacity-75 mb-2">EDUVIA COURSE</span><span class="h3 fw-bold mb-0">{{ \Illuminate\Support\Str::limit($course->title, 38) }}</span></div>
+                                </div>
+                            @endif
                             <div class="edu-course-card-top">
                                 <span class="edu-course-mark" aria-hidden="true">{{ mb_strtoupper(mb_substr($course->title, 0, 1)) }}</span>
                                 <span class="edu-course-label">ONLINE COURSE</span>
