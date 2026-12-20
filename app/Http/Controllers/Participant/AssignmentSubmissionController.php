@@ -5,15 +5,22 @@ namespace App\Http\Controllers\Participant;
 use App\Http\Controllers\Controller;
 use App\Models\CourseAssignment;
 use App\Models\Enrollment;
+use App\Services\LearningProgressService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 
 class AssignmentSubmissionController extends Controller
 {
-    public function store(Request $request, Enrollment $enrollment, CourseAssignment $assignment): RedirectResponse
-    {
+    public function store(
+        Request $request,
+        Enrollment $enrollment,
+        CourseAssignment $assignment,
+        LearningProgressService $learningProgress
+    ): RedirectResponse {
         abort_unless($enrollment->participant_id === $request->user()->id && $enrollment->session->course_id === $assignment->course_id, 404);
+        $learningProgress->assertAccessible($enrollment, 'assignment', $assignment->id);
+
         $data = $request->validate(['submission_url' => ['required', 'url', 'max:2048']]);
         $parts = parse_url($data['submission_url']);
         $host = strtolower($parts['host'] ?? '');
